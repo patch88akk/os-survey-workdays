@@ -111,7 +111,7 @@
         <div class="icon">✅</div>
         <h2>บันทึกคำตอบเรียบร้อย</h2>
         <p id="doneText"></p>
-        <p class="hint">หากต้องการแก้ไข สามารถค้นหาชื่อแล้วส่งคำตอบใหม่ได้ ระบบจะใช้คำตอบล่าสุด</p>
+        <p class="hint">คำตอบถูกบันทึกแล้วและแก้ไขไม่ได้ หากต้องการเปลี่ยน กรุณาติดต่อ Agency ของคุณ</p>
         <button class="btn ghost" onclick="backToSearch(true)">กลับหน้าแรก</button>
       </div>
     </div>
@@ -214,12 +214,13 @@ async function doSearch() {
 
 function choose(i) {
   selected = window._res[i];
+  if (selected.answered) return msg('searchMsg', 'info', fullName(selected) + ' ตอบแบบสอบถามแล้ว ตอบได้คนละ 1 ครั้งเท่านั้น หากต้องการเปลี่ยน กรุณาติดต่อ Agency ของคุณ');
   $('who').innerHTML = '<b>' + esc(fullName(selected)) + '</b><br>' +
     esc([selected.id && selected.id !== 'TBC' ? 'รหัส ' + selected.id : '', selected.company].filter(Boolean).join(' · ')) +
     '<br>' + esc(selected.shop || '');
-  $('answeredNote').innerHTML = selected.answered ? '<div class="msg info">คุณเคยตอบแล้ว หากส่งอีกครั้ง ระบบจะแทนที่คำตอบเดิมด้วยคำตอบใหม่</div>' : '';
+  $('answeredNote').innerHTML = '<div class="msg info">ตอบได้ 1 ครั้งเท่านั้น ส่งแล้วแก้ไขไม่ได้ กรุณาตรวจสอบก่อนกดส่ง</div>';
   document.querySelectorAll('input[name=choice]').forEach(r => r.checked = false);
-  $('reason').value = ''; count(); pick(); msg('formMsg');
+  $('reason').value = ''; count(); pick(); msg('formMsg'); delete $('btnSubmit').dataset.lock;
   $('stepSearch').classList.add('hidden'); $('stepForm').classList.remove('hidden');
   window.scrollTo(0, 0);
 }
@@ -231,14 +232,15 @@ async function doSubmit() {
   const reason = $('reason').value.trim();
   if (!c) return msg('formMsg', 'err', 'กรุณาเลือกรูปแบบการทำงาน');
   if (reason.length < 5) return msg('formMsg', 'err', 'กรุณาระบุเหตุผลอย่างน้อย 5 ตัวอักษร');
+  if (!confirm('ยืนยันส่งคำตอบ? ส่งแล้วจะแก้ไขไม่ได้')) return;
   msg('formMsg'); busy('btnSubmit', true, 'กำลังบันทึก...');
   try {
     const d = await apiPost({ action: 'submit', key: selected.key, choice: c.value, reason });
-    if (!d.ok) return msg('formMsg', 'err', d.error);
+    if (!d.ok) { if (d.answered) $('btnSubmit').dataset.lock = '1'; return msg('formMsg', 'err', d.error); }
     $('doneText').textContent = fullName(selected) + ' เลือก: ' + (c.value === '5' ? 'ทำงาน 5 วัน หยุด 2 วัน' : 'ทำงาน 6 วัน หยุด 1 วัน');
     $('stepForm').classList.add('hidden'); $('stepDone').classList.remove('hidden');
   } catch (err) { msg('formMsg', 'err', 'ส่งคำตอบไม่สำเร็จ กรุณาลองใหม่'); }
-  finally { busy('btnSubmit', false); }
+  finally { busy('btnSubmit', false); if ($('btnSubmit').dataset.lock) $('btnSubmit').disabled = true; }
 }
 
 function backToSearch(clear) {
