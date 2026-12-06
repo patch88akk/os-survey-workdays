@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบบสอบถามจำนวนวันทำงาน พนักงาน OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#1F4E78; --blue:#2E75B6; --bg:#F3F6FA; --line:#D9E1EA; --ok:#1E8E4F; --warn:#B26A00; --err:#C0392B; --muted:#5E6B78; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Sarabun',sans-serif; background:var(--bg); color:#1d2733; font-size:16px; }
+  header { background:var(--navy); color:#fff; padding:18px 16px; text-align:center; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; font-size:14px; opacity:.85; }
+  .wrap { max-width:760px; margin:0 auto; padding:16px; }
+  .wrap.wide { max-width:1200px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; }
+  .tabs button { flex:1; padding:12px; border:1px solid var(--line); background:#fff; border-radius:10px; font:inherit; font-weight:600; cursor:pointer; color:var(--muted); }
+  .tabs button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .card h2 { margin:0 0 12px; font-size:18px; color:var(--navy); }
+  label { display:block; font-weight:600; margin:10px 0 6px; }
+  input[type=text], input[type=password], textarea, select { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:flex; gap:8px; }
+  .row input { flex:1; }
+  .btn { padding:11px 18px; border:0; border-radius:8px; background:var(--blue); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .btn:disabled { opacity:.55; cursor:default; }
+  .btn.ghost { background:#fff; color:var(--blue); border:1px solid var(--blue); }
+  .btn.block { width:100%; margin-top:16px; }
+  .hint { font-size:14px; color:var(--muted); margin-top:6px; }
+  .msg { padding:10px 12px; border-radius:8px; margin-top:12px; font-size:15px; }
+  .msg.err { background:#FDECEA; color:var(--err); }
+  .msg.ok { background:#E7F6EE; color:var(--ok); }
+  .msg.info { background:#EAF2FB; color:var(--navy); }
+  .result { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px; border:1px solid var(--line); border-radius:10px; margin-top:8px; cursor:pointer; }
+  .result:hover { border-color:var(--blue); background:#F7FAFE; }
+  .result .name { font-weight:600; }
+  .result .sub { font-size:14px; color:var(--muted); }
+  .badge { font-size:13px; padding:3px 9px; border-radius:20px; white-space:nowrap; font-weight:600; }
+  .badge.done { background:#E7F6EE; color:var(--ok); }
+  .badge.wait { background:#FFF4E0; color:var(--warn); }
+  .who { background:#EAF2FB; border-radius:10px; padding:12px; margin-bottom:6px; }
+  .who b { color:var(--navy); }
+  .choice { display:block; border:2px solid var(--line); border-radius:10px; padding:14px; margin-top:10px; cursor:pointer; font-weight:600; }
+  .choice input { margin-right:8px; transform:scale(1.2); }
+  .choice.sel { border-color:var(--blue); background:#F2F7FD; }
+  .counter { text-align:right; font-size:13px; color:var(--muted); }
+  .hidden { display:none !important; }
+  .done-box { text-align:center; padding:30px 10px; }
+  .done-box .icon { font-size:52px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:16px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; text-align:center; }
+  .stat .n { font-size:26px; font-weight:700; color:var(--navy); }
+  .stat .l { font-size:13px; color:var(--muted); }
+  .toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .toolbar input, .toolbar select { width:auto; flex:1; min-width:160px; }
+  .tbl-wrap { overflow:auto; background:#fff; border:1px solid var(--line); border-radius:10px; max-height:70vh; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { background:var(--navy); color:#fff; position:sticky; top:0; white-space:nowrap; }
+  td.reason { min-width:220px; max-width:380px; white-space:pre-wrap; }
+  .spin { display:inline-block; width:16px; height:16px; border:2px solid #fff; border-right-color:transparent; border-radius:50%; animation:r .7s linear infinite; vertical-align:-3px; margin-right:6px; }
+  @keyframes r { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>แบบสอบถามจำนวนวันทำงาน พนักงาน OS</h1>
+  <p>เลือกรูปแบบ: ทำงาน 5 วัน หยุด 2 วัน หรือ ทำงาน 6 วัน หยุด 1 วัน</p>
+</header>
+
+<div class="wrap" id="wrap">
+  <div class="tabs">
+    <button id="tabEmp" class="active" onclick="showTab('emp')">พนักงานตอบแบบสอบถาม</button>
+    <button id="tabAg" onclick="showTab('ag')">สำหรับ Agency</button>
+  </div>
+
+  <!-- ===== Employee ===== -->
+  <section id="emp">
+    <div class="card" id="stepSearch">
+      <h2>1. ค้นหาชื่อของคุณ</h2>
+      <label for="q">พิมพ์ชื่อ นามสกุล หรือรหัสพนักงาน</label>
+      <div class="row">
+        <input type="text" id="q" placeholder="เช่น สมชาย หรือ 12345" autocomplete="off">
+        <button class="btn" id="btnSearch" onclick="doSearch()">ค้นหา</button>
+      </div>
+      <div class="hint">พิมพ์อย่างน้อย 2 ตัวอักษร</div>
+      <div id="searchMsg"></div>
+      <div id="results"></div>
+    </div>
+
+    <div class="card hidden" id="stepForm">
+      <h2>2. ตอบแบบสอบถาม</h2>
+      <div class="who" id="who"></div>
+      <div id="answeredNote"></div>
+      <label>คุณต้องการทำงานรูปแบบใด</label>
+      <label class="choice" id="c5"><input type="radio" name="choice" value="5" onchange="pick()">ทำงาน 5 วัน หยุด 2 วัน</label>
+      <label class="choice" id="c6"><input type="radio" name="choice" value="6" onchange="pick()">ทำงาน 6 วัน หยุด 1 วัน</label>
+      <label for="reason">เหตุผล</label>
+      <textarea id="reason" maxlength="500" placeholder="ระบุเหตุผลที่เลือกรูปแบบนี้" oninput="count()"></textarea>
+      <div class="counter"><span id="cnt">0</span>/500</div>
+      <div id="formMsg"></div>
+      <button class="btn block" id="btnSubmit" onclick="doSubmit()">ส่งคำตอบ</button>
+      <button class="btn ghost block" onclick="backToSearch()">ไม่ใช่ฉัน / ค้นหาใหม่</button>
+    </div>
+
+    <div class="card hidden" id="stepDone">
+      <div class="done-box">
+        <div class="icon">✅</div>
+        <h2>บันทึกคำตอบเรียบร้อย</h2>
+        <p id="doneText"></p>
+        <p class="hint">หากต้องการแก้ไข สามารถค้นหาชื่อแล้วส่งคำตอบใหม่ได้ ระบบจะใช้คำตอบล่าสุด</p>
+        <button class="btn ghost" onclick="backToSearch(true)">กลับหน้าแรก</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Agency ===== -->
+  <section id="ag" class="hidden">
+    <div class="card" id="loginCard">
+      <h2>เข้าสู่ระบบ Agency</h2>
+      <label for="user">Username</label>
+      <input type="text" id="user" autocomplete="username">
+      <label for="pass">Password</label>
+      <input type="password" id="pass" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <div id="loginMsg"></div>
+      <button class="btn block" id="btnLogin" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+
+    <div id="dash" class="hidden">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div><b id="agName"></b><div class="hint" id="agTime"></div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn ghost" onclick="doLogin(true)">รีเฟรช</button>
+          <button class="btn ghost" onclick="exportCsv()">ดาวน์โหลด CSV</button>
+          <button class="btn ghost" onclick="logout()">ออกจากระบบ</button>
+        </div>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <input type="text" id="fText" placeholder="ค้นหาชื่อ / รหัส / สาขา" oninput="render()">
+        <select id="fStatus" onchange="render()">
+          <option value="">ทุกสถานะ</option>
+          <option value="yes">ตอบแล้ว</option>
+          <option value="no">ยังไม่ตอบ</option>
+        </select>
+        <select id="fChoice" onchange="render()">
+          <option value="">ทุกตัวเลือก</option>
+          <option value="5">5 วัน หยุด 2 วัน</option>
+          <option value="6">6 วัน หยุด 1 วัน</option>
+        </select>
+        <select id="fCompany" onchange="render()"></select>
+      </div>
+      <div class="hint" id="shown" style="margin-bottom:6px"></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>#</th><th>รหัส</th><th>ชื่อ-นามสกุล</th><th>Company</th><th>Shop Code</th><th>สาขา</th><th>เขต</th><th>สถานะ</th><th>ตัวเลือก</th><th>เหตุผล</th><th>เวลาที่ตอบ</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbyqP7JHPtIQlIeOiG7Nu-FFDtjLh4UTNPauzuC2W5folqllZJZbrMWWRxWj7kIptaq1/exec';
+
+let selected = null, agData = null, agCred = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fullName = e => [e.title, e.first, e.last].filter(Boolean).join(' ').replace(/^(นาย|นาง|นางสาว) /, '$1');
+function msg(el, type, text) { $(el).innerHTML = text ? '<div class="msg ' + type + '">' + esc(text) + '</div>' : ''; }
+function busy(btn, on, label) { const b = $(btn); b.disabled = on; if (on) { b.dataset.l = b.innerHTML; b.innerHTML = '<span class="spin"></span>' + (label || 'กำลังโหลด...'); } else if (b.dataset.l) b.innerHTML = b.dataset.l; }
+
+async function apiGet(params) {
+  const r = await fetch(API + '?' + new URLSearchParams(params));
+  return r.json();
+}
+async function apiPost(body) {
+  // ส่งแบบ text/plain เพื่อไม่ให้เกิด CORS preflight กับ Apps Script
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(body) });
+  return r.json();
+}
+
+function showTab(t) {
+  $('emp').classList.toggle('hidden', t !== 'emp');
+  $('ag').classList.toggle('hidden', t !== 'ag');
+  $('tabEmp').classList.toggle('active', t === 'emp');
+  $('tabAg').classList.toggle('active', t === 'ag');
+  $('wrap').classList.toggle('wide', t === 'ag' && !!agData);
+}
+
+// ---------- Employee ----------
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+async function doSearch() {
+  const q = $('q').value.trim();
+  $('results').innerHTML = '';
+  if (q.length < 2) return msg('searchMsg', 'err', 'กรุณาพิมพ์อย่างน้อย 2 ตัวอักษร');
+  msg('searchMsg'); busy('btnSearch', true, 'ค้นหา...');
+  try {
+    const d = await apiGet({ action: 'search', q });
+    if (!d.ok) return msg('searchMsg', 'err', d.error);
+    if (!d.results.length) return msg('searchMsg', 'info', 'ไม่พบชื่อ กรุณาลองพิมพ์ชื่ออย่างเดียว หรือติดต่อ Agency ของคุณ');
+    window._res = d.results;
+    $('results').innerHTML = d.results.map((e, i) =>
+      '<div class="result" onclick="choose(' + i + ')"><div><div class="name">' + esc(fullName(e)) + '</div>' +
+      '<div class="sub">' + esc([e.id && e.id !== 'TBC' ? 'รหัส ' + e.id : '', e.company, e.shop].filter(Boolean).join(' · ')) + '</div></div>' +
+      (e.answered ? '<span class="badge done">ตอบแล้ว</span>' : '<span class="badge wait">ยังไม่ตอบ</span>') + '</div>').join('') +
+      (d.results.length >= 20 ? '<div class="hint">แสดง 20 รายการแรก พิมพ์ให้เจาะจงขึ้นเพื่อหาชื่อของคุณ</div>' : '');
+  } catch (err) { msg('searchMsg', 'err', 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่'); }
+  finally { busy('btnSearch', false); }
+}
+
+function choose(i) {
+  selected = window._res[i];
+  $('who').innerHTML = '<b>' + esc(fullName(selected)) + '</b><br>' +
+    esc([selected.id && selected.id !== 'TBC' ? 'รหัส ' + selected.id : '', selected.company].filter(Boolean).join(' · ')) +
+    '<br>' + esc(selected.shop || '');
+  $('answeredNote').innerHTML = selected.answered ? '<div class="msg info">คุณเคยตอบแล้ว หากส่งอีกครั้ง ระบบจะแทนที่คำตอบเดิมด้วยคำตอบใหม่</div>' : '';
+  document.querySelectorAll('input[name=choice]').forEach(r => r.checked = false);
+  $('reason').value = ''; count(); pick(); msg('formMsg');
+  $('stepSearch').classList.add('hidden'); $('stepForm').classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+function pick() { ['5', '6'].forEach(v => $('c' + v).classList.toggle('sel', !!document.querySelector('input[name=choice][value="' + v + '"]:checked'))); }
+function count() { $('cnt').textContent = $('reason').value.length; }
+
+async function doSubmit() {
+  const c = document.querySelector('input[name=choice]:checked');
+  const reason = $('reason').value.trim();
+  if (!c) return msg('formMsg', 'err', 'กรุณาเลือกรูปแบบการทำงาน');
+  if (reason.length < 5) return msg('formMsg', 'err', 'กรุณาระบุเหตุผลอย่างน้อย 5 ตัวอักษร');
+  msg('formMsg'); busy('btnSubmit', true, 'กำลังบันทึก...');
+  try {
+    const d = await apiPost({ action: 'submit', key: selected.key, choice: c.value, reason });
+    if (!d.ok) return msg('formMsg', 'err', d.error);
+    $('doneText').textContent = fullName(selected) + ' เลือก: ' + (c.value === '5' ? 'ทำงาน 5 วัน หยุด 2 วัน' : 'ทำงาน 6 วัน หยุด 1 วัน');
+    $('stepForm').classList.add('hidden'); $('stepDone').classList.remove('hidden');
+  } catch (err) { msg('formMsg', 'err', 'ส่งคำตอบไม่สำเร็จ กรุณาลองใหม่'); }
+  finally { busy('btnSubmit', false); }
+}
+
+function backToSearch(clear) {
+  $('stepForm').classList.add('hidden'); $('stepDone').classList.add('hidden'); $('stepSearch').classList.remove('hidden');
+  if (clear) { $('q').value = ''; $('results').innerHTML = ''; msg('searchMsg'); }
+}
+
+// ---------- Agency ----------
+async function doLogin(refresh) {
+  const cred = refresh && agCred ? agCred : { username: $('user').value.trim(), password: $('pass').value };
+  if (!cred.username || !cred.password) return msg('loginMsg', 'err', 'กรุณากรอก Username และ Password');
+  msg('loginMsg'); if (!refresh) busy('btnLogin', true, 'กำลังเข้าสู่ระบบ...');
+  try {
+    const d = await apiPost({ action: 'login', username: cred.username, password: cred.password });
+    if (!d.ok) { if (refresh) logout(); return msg('loginMsg', 'err', d.error); }
+    agCred = cred; agData = d; $('pass').value = '';
+    $('agName').textContent = 'Agency: ' + d.company;
+    $('agTime').textContent = 'ข้อมูล ณ ' + new Date().toLocaleString('th-TH');
+    const comps = [...new Set(d.employees.map(e => e.company))].sort();
+    $('fCompany').innerHTML = '<option value="">ทุกบริษัท</option>' + comps.map(c => '<option>' + esc(c) + '</option>').join('');
+    $('fCompany').classList.toggle('hidden', !d.isAll);
+    $('loginCard').classList.add('hidden'); $('dash').classList.remove('hidden'); $('wrap').classList.add('wide');
+    render();
+  } catch (err) { msg('loginMsg', 'err', 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่'); }
+  finally { busy('btnLogin', false); }
+}
+
+function logout() {
+  agData = null; agCred = null;
+  $('dash').classList.add('hidden'); $('loginCard').classList.remove('hidden'); $('wrap').classList.remove('wide');
+}
+
+function filtered() {
+  const t = $('fText').value.trim().toLowerCase(), s = $('fStatus').value, c = $('fChoice').value, co = $('fCompany').value;
+  return agData.employees.filter(e =>
+    (!s || (s === 'yes') === e.answered) &&
+    (!c || (e.choice || '').indexOf('ทำงาน ' + c + ' วัน') === 0) &&
+    (!co || e.company === co) &&
+    (!t || [e.id, e.first, e.last, e.shop, e.shopCode, e.zone].join(' ').toLowerCase().indexOf(t) >= 0));
+}
+
+function render() {
+  const all = agData.employees, yes = all.filter(e => e.answered);
+  const n5 = yes.filter(e => e.choice.indexOf('ทำงาน 5') === 0).length, n6 = yes.length - n5;
+  const pct = all.length ? Math.round(yes.length * 100 / all.length) : 0;
+  $('stats').innerHTML = [['ทั้งหมด', all.length], ['ตอบแล้ว', yes.length + ' (' + pct + '%)'], ['ยังไม่ตอบ', all.length - yes.length], ['5 วัน หยุด 2 วัน', n5], ['6 วัน หยุด 1 วัน', n6]]
+    .map(s => '<div class="stat"><div class="n">' + s[1] + '</div><div class="l">' + s[0] + '</div></div>').join('');
+  const rows = filtered();
+  $('shown').textContent = 'แสดง ' + rows.length + ' จาก ' + all.length + ' คน';
+  $('tbody').innerHTML = rows.map((e, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(e.id) + '</td><td>' + esc(fullName(e)) + '</td><td>' + esc(e.company) +
+    '</td><td>' + esc(e.shopCode) + '</td><td>' + esc(e.shop) + '</td><td>' + esc(e.zone) + '</td><td>' +
+    (e.answered ? '<span class="badge done">ตอบแล้ว</span>' : '<span class="badge wait">ยังไม่ตอบ</span>') +
+    '</td><td>' + esc(e.choice) + '</td><td class="reason">' + esc(e.reason) + '</td><td>' + esc(e.ts) + '</td></tr>').join('');
+}
+
+function exportCsv() {
+  const head = ['รหัส', 'คำนำหน้า', 'ชื่อ', 'นามสกุล', 'Company', 'Shop Code', 'สาขา', 'เขต', 'สถานะ', 'ตัวเลือก', 'เหตุผล', 'เวลาที่ตอบ'];
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [head.map(q).join(',')].concat(filtered().map(e =>
+    [e.id, e.title, e.first, e.last, e.company, e.shopCode, e.shop, e.zone, e.answered ? 'ตอบแล้ว' : 'ยังไม่ตอบ', e.choice, e.reason, e.ts].map(q).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'OS_Survey_' + agData.company.replace(/\s+/g, '_') + '_' + new Date().toISOString().slice(0, 10) + '.csv';
+  a.click();
+}
+</script>
+</body>
+</html>
